@@ -1,0 +1,6 @@
+# auxiliary / build artifacts - 保留最终PDF和源码
+*.aux
+*.log
+*.out
+texput.log
+*.pdfc
