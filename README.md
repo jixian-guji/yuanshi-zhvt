@@ -1,56 +1,47 @@
-# 《元史》竖排全本（元·脱脱等撰）
+# 元史 · 竖排古籍排版工程
 
-132卷，四册，113.8万字，丢字0，零缺字。
+> 本仓库属 **[集贤古籍工程](https://github.com/jixian-guji)**（`jixian-guji` 组织）的成员工程之一。
+> 参与排版 / 验收 / 提交规范见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [工程总览](README.md)。
 
-## 册次
+用 XeLaTeX + `xeCJK` + `flowfram` 排版的《元史》竖排本（**210卷**）。成品为筒子页（双半叶）装帧风格：竖排右起、棕色版框与书口、书名章题合并于鱼尾下、钤印、句读圆圈。
 
-| 册 | 名 | 卷数 | 正文字数 | 页数 |
-|---|---|---|---|---|
-| 一 | 本紀 | 20 | 185,154 | 484 |
-| 二 | 志一 | 46 | 417,586 | 1322 |
-| 三 | 志二 | 30 | 292,502 | 830 |
-| 四 | 志三 | 35 | 236,725 | 637 |
+## 成品（均在 `成品/`）
 
-**总计：132卷，1,131,967字，约3363页**
+| `成品/元史.pdf` | 成品 PDF |
 
-## 工程说明
+共 1 个成品 PDF，约 3273页。PDF 已内嵌字体，可直接阅读。
 
-- **底本**：维基文库 wikisource.org/w/index.php?title=元史/卷N&action=raw
-- **解析**：parse_yuanshi.py，繁转简（opencc t2s）
-- **PUA定字**：pua_map_yuanshi.py
-- **扩展区定字**：ext_map_yuanshi.py
-- **排版**：XeLaTeX + zhvt-classic + flowfram，每册21列（18正文+3书口）
-- **验收**：check_quanben.py 逐册核对丢字、缺字、溢出、近空页
+## 目录结构
 
-## 书籍特点
-
-元史服饰制度繁复（舆服志、选举志、食货志等），人名生僻多，多出多音字与异体字。
-
-## 当前状态
-
-- ✅ 132卷抓取完成（132/132，零失败）
-- ✅ 解析完成，113.8万字
-- ✅ 4册PDF全部编译完成
-- ✅ 逐册丢字=0，零缺字、零溢出
-- ⚠️ 目录页（TOC）待完善（需两轮编译管线）
-- ⚠️ 册2/4因TeX内存限制采用half拆分编译+合并
-
-## 使用
-
-```bash
-python fetch_yuanshi.py     # 重新抓取维基
-python parse_yuanshi.py     # 重新解析
-python build_quanben.py gen # 重新生成tex
-python build_par.py 2       # 两轮编译
-python check_quanben.py     # 验收
-python make_preview.py      # 出预览图
-python push_yuanshi_api.py  # 推送GitHub
+```
+模板/      zhvt-classic.cls + yshs.png（版式模板与钤印）
+tex/      3 个 LaTeX 源文件（合订母本 + 分篇）
+脚本/      底本→tex→编译→装配→目录→验收全流程脚本
+成品/      合订 PDF + 封面总目录 PDF
 ```
 
-## 五件套文档
+## 字体依赖（重编时需要）
 
-- 复现说明 → 复现说明.md
-- 交付说明 → 交付说明.md
-- 校勘表 → 校勘表.md
-- 诊断结论 → 诊断结论.md
-- 本README → README.md
+均在 `模板/zhvt-classic.cls` 中设置，路径为本机安装位置：
+
+| 用途 | 字体 | 获取 |
+|---|---|---|
+| 正文 | 源明体 GenRyuMin2TW | 开源字体，可自行下载安装 |
+| 题注/夹注 | 仿宋 `simfang.ttf` | Windows 系统字体 |
+
+> 若他机路径不同，需修改 cls 中的 `FontSpec` 路径或改用系统字体名调用。
+
+## 重编方法
+
+```bash
+xelatex -cnf-line=pool_size=12000000 -interaction=nonstopmode -halt-on-error <篇名>.tex
+# 两遍编译使 aux 稳定；目录册需从成品书口回查页码后生成
+```
+
+`pool_size=12000000` 不可省——本工程 TikZ 记录量大，默认池会溢出。目录页码必须从成品 PDF 书口回查，不能依赖 flowfram 中偏早展开的 `\zhnum{page}`。详见 `脚本/` 下各脚本。
+
+## 底本与版权
+
+- 《元史》原文为公有领域；仓库 `.tex` 中所录文字系以公版原文为底、由本项目独立整理句读，未复制任何现代点校出版物的文本与标点。
+- 本项目的句读、排版源码与成品 PDF 以 CC BY-NC-SA 4.0 授权发布，详见根目录 [LICENSE](LICENSE)。
+- `模板/zhvt-classic.cls` 版权归原作者所有，按其自有声明授权。
